@@ -5,25 +5,35 @@
 {% endblock %}
 
 {% block main %}
-    <table>
-        <thead>
-            <tr>
-                <th>Symbol</th>
-                <th>Shares</th>
-                <th>Price</th>
-                <th>Date</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for row in transactions %}
-            <tr>
-                <td>{{ row["symbol"] }}</td>
-                <td>{{ row["shares"] }}</td>
-                <td>{{ row["price"] }}</td>
-                <td>{{ row["date"] }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    
+<div class="container">
+    <h2 class="mb-4">Transaction History</h2>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-hover table-bordered text-center">
+            <thead class="table-dark">
+                <tr>
+                    <th>Symbol</th>
+                    <th>Shares</th>
+                    <th>Price ($)</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in transactions %}
+                <tr>
+                    <td>{{ row["symbol"] }}</td>
+                    <td>{{ row["shares"] }}</td>
+                    <td>{{ "%.2f"|format(row["price"]) }}</td>
+                    <td>{{ row["date"] }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="text-muted">No transactions yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
 {% endblock %}
+

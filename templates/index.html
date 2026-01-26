@@ -1,38 +1,33 @@
 {% extends "layout.html" %}
 
 {% block title %}
-    HomePage
+HomePage
 {% endblock %}
 
 {% block main %}
-    <table>
-        <thead>
-            <tr>
-                <th>Symbol</th>
-                <th>Shares</th>
-                <th>Price</th>
-                <th>Total</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for row in data %}
-            <tr>
-                <td>{{ row["symbol"] }}</td>
-                <td>{{ row["shares"] }}</td>
-                <td>{{ row["price"] }}</td>
-                <td></td>
-            </tr>
-            {% endfor %}
-        </tbody>
-        <tfoot>
-            <tr>
-                <td></td>
-                <td></td>
-                <td>Cash</td>
-                <td>{{ cash }}</td>
-            </tr>
-        </tfoot>
 
 
-    </table>
+<h3> Market Prices</h3>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Symbol</th>
+            <th>Company</th>
+            <th>Current Price</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for stock in market %}
+        <tr>
+            <td>{{ stock.symbol }}</td>
+            <td>{{ stock.name }}</td>
+            <td>{{ stock.price | usd }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+
+</table>
 {% endblock %}

@@ -1,10 +1,16 @@
 import csv
 import datetime
-import pytz
+from logging import info
+from unittest import result
+from urllib import response
+from matplotlib import ticker
 import requests
 import subprocess
 import urllib
 import uuid
+import urllib.parse
+import yfinance as yf
+
 
 from flask import redirect, render_template, session
 from functools import wraps
@@ -22,7 +28,8 @@ def apology(message, code=400):
                          ("%", "~p"), ("#", "~h"), ("/", "~s"), ("\"", "''")]:
             s = s.replace(old, new)
         return s
-    return render_template("apology.html", top=code, bottom=escape(message)), code
+
+    return render_template("apology.html", top=message, bottom=escape(message)), code
 
 
 def login_required(f):
@@ -39,40 +46,33 @@ def login_required(f):
     return decorated_function
 
 
+   
+
 def lookup(symbol):
-    """Look up quote for symbol."""
-
-    # Prepare API request
-    symbol = symbol.upper()
-    end = datetime.datetime.now(pytz.timezone("US/Eastern"))
-    start = end - datetime.timedelta(days=7)
-
-    # Yahoo Finance API
-    url = (
-        f"https://query1.finance.yahoo.com/v7/finance/download/{urllib.parse.quote_plus(symbol)}"
-        f"?period1={int(start.timestamp())}"
-        f"&period2={int(end.timestamp())}"
-        f"&interval=1d&events=history&includeAdjustedClose=true"
-    )
-
-    # Query API
     try:
-        response = requests.get(url, cookies={"session": str(uuid.uuid4())}, headers={"User-Agent": "python-requests", "Accept": "*/*"})
-        response.raise_for_status()
+        symbol = symbol.upper()
 
-        # CSV header: Date,Open,High,Low,Close,Adj Close,Volume
-        quotes = list(csv.DictReader(response.content.decode("utf-8").splitlines()))
-        quotes.reverse()
-        price = round(float(quotes[0]["Adj Close"]), 2)
+        # Create a Ticker object
+        ticker = yf.Ticker(symbol)
+        info = ticker.info
+
+        # Validate lookup result
+        price = info.get("currentPrice") or info.get("regularMarketPrice")
+        company_name = info.get("longName") or info.get("shortName")
+
+        if price is None or company_name is None:
+            raise ValueError("Invalid symbol or no market data found")
+
         return {
-            "name": symbol,
+            "name": company_name,
+            "symbol": symbol,
             "price": price,
-            "symbol": symbol
         }
-    except (requests.RequestException, ValueError, KeyError, IndexError):
+
+    except Exception as e:
         return None
 
-
-def usd(value):
+def usd(value): 
     """Format value as USD."""
-    return f"${value:,.2f}"
+    return f"${value:,.2f}" 
+    
